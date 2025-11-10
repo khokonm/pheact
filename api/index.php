@@ -41,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 // Load dependencies
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../core/DatabaseConnection.php';
+require_once __DIR__ . '/../core/Router.php';
 
 // Autoload API classes
 spl_autoload_register(function ($class) {
@@ -58,6 +59,9 @@ spl_autoload_register(function ($class) {
         }
     }
 });
+
+// Load route definitions
+require_once __DIR__ . '/../routes/api.php';
 
 // Parse request
 $requestUri = $_SERVER['REQUEST_URI'];
@@ -77,7 +81,7 @@ if (in_array($requestMethod, ['POST', 'PUT', 'PATCH'])) {
 
 // Global error handler
 try {
-    $response = routeRequest($path, $requestMethod, $requestBody);
+    $response = Router::dispatch($requestMethod, $path, $requestBody);
 
     if ($response === null) {
         throw new Exception('Route not found', 404);
@@ -101,67 +105,6 @@ try {
             'message' => $e->getMessage()
         ]
     ]);
-}
-
-/**
- * Route requests to appropriate controllers
- */
-function routeRequest(string $path, string $method, ?array $body): ?array
-{
-    // Auth routes (public)
-    if ($path === '/auth/register' && $method === 'POST') {
-        $controller = new AuthController();
-        return $controller->register($body);
-    }
-
-    if ($path === '/auth/login' && $method === 'POST') {
-        $controller = new AuthController();
-        return $controller->login($body);
-    }
-
-    if ($path === '/auth/logout' && $method === 'POST') {
-        $controller = new AuthController();
-        return $controller->logout();
-    }
-
-    if ($path === '/auth/me' && $method === 'GET') {
-        $user = AuthMiddleware::requireAuth();
-        $controller = new AuthController();
-        return $controller->getCurrentUser($user['id']);
-    }
-
-    // Item routes (protected) - Example CRUD endpoints
-    if ($path === '/items' && $method === 'GET') {
-        $user = AuthMiddleware::requireAuth();
-        $controller = new ItemController();
-        return $controller->index($user['id']);
-    }
-
-    if (preg_match('#^/items/(\d+)$#', $path, $matches) && $method === 'GET') {
-        $user = AuthMiddleware::requireAuth();
-        $controller = new ItemController();
-        return $controller->show($user['id'], (int)$matches[1]);
-    }
-
-    if ($path === '/items' && $method === 'POST') {
-        $user = AuthMiddleware::requireAuth();
-        $controller = new ItemController();
-        return $controller->store($user['id'], $body);
-    }
-
-    if (preg_match('#^/items/(\d+)$#', $path, $matches) && $method === 'PUT') {
-        $user = AuthMiddleware::requireAuth();
-        $controller = new ItemController();
-        return $controller->update($user['id'], (int)$matches[1], $body);
-    }
-
-    if (preg_match('#^/items/(\d+)$#', $path, $matches) && $method === 'DELETE') {
-        $user = AuthMiddleware::requireAuth();
-        $controller = new ItemController();
-        return $controller->destroy($user['id'], (int)$matches[1]);
-    }
-
-    return null; // Route not found
 }
 
 /**

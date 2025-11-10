@@ -32,11 +32,45 @@ switch ($command) {
         $makeMigrationCommand->handle($args[0]);
         break;
         
+    case 'make:controller':
+        if (empty($args[0])) {
+            echo "Error: Controller name is required.\n";
+            echo "Usage: php artisan make:controller <name> [--model]\n";
+            exit(1);
+        }
+        
+        // Parse controller name and check for --model flag
+        $controllerName = $args[0];
+        $options = [];
+        if (in_array('--model', $args)) {
+            $options['model'] = true;
+        }
+        
+        require_once __DIR__ . '/core/Console/MakeControllerCommand.php';
+        $makeControllerCommand = new MakeControllerCommand();
+        $makeControllerCommand->handle($controllerName, $options);
+        break;
+        
+    case 'make:model':
+        if (empty($args[0])) {
+            echo "Error: Model name is required.\n";
+            echo "Usage: php artisan make:model <name>\n";
+            exit(1);
+        }
+        
+        require_once __DIR__ . '/core/Console/MakeModelCommand.php';
+        $makeModelCommand = new MakeModelCommand();
+        $makeModelCommand->handle($args[0]);
+        break;
+        
     case null:
         // Show available commands
         echo "Available commands:\n";
-        echo "  migrate              Run database migrations\n";
-        echo "  make:migration <name> Create a new migration file\n";
+        echo "  migrate                  Run database migrations\n";
+        echo "  make:migration <name>    Create a new migration file\n";
+        echo "  make:controller <name>   Create a new controller file\n";
+        echo "  make:controller <name> --model  Create a new controller and model\n";
+        echo "  make:model <name>        Create a new model file\n";
         break;
         
     default:
