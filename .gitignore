@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build output
+client/dist/
+app/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Storage
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/failed/*
+!storage/failed/.gitkeep
+storage/*.log
+
+# Temporary files
+*.tmp
+*.temp
+*.cache
+
+# Optional: Uncomment if you want to keep config.php in version control
+# config.php
+
+.kiro

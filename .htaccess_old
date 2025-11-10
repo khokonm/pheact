@@ -1,0 +1,24 @@
+RewriteEngine On
+
+# Set index.html as the default directory index
+DirectoryIndex index.html
+
+# Custom 404 error page
+ErrorDocument 404 /404.html
+
+# Remove .php extension from URLs
+# If the request is for a file that exists with .php extension
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+)$ $1.php [L,QSA]
+
+# Redirect .php URLs to extensionless versions
+RewriteCond %{THE_REQUEST} ^GET\ /([^.\s]+)\.php [NC]
+RewriteRule ^(.+)\.php$ /$1 [R=301,L]
+
+# Prevent direct access to .htaccess
+<Files .htaccess>
+Order allow,deny
+Deny from all
+</Files>

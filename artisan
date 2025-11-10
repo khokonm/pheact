@@ -1,0 +1,46 @@
+#!/usr/bin/env php
+<?php
+
+// Ensure script is run from CLI
+if (php_sapi_name() !== 'cli') {
+    die('This script must be run from the command line.');
+}
+
+// Load configuration
+require_once __DIR__ . '/config.php';
+
+// Get command from arguments
+$command = $argv[1] ?? null;
+$args = array_slice($argv, 2);
+
+// Route commands
+switch ($command) {
+    case 'migrate':
+        require_once __DIR__ . '/core/Console/MigrateCommand.php';
+        $migrateCommand = new MigrateCommand();
+        $migrateCommand->handle();
+        break;
+        
+    case 'make:migration':
+        if (empty($args[0])) {
+            echo "Error: Migration name is required.\n";
+            echo "Usage: php artisan make:migration <name>\n";
+            exit(1);
+        }
+        require_once __DIR__ . '/core/Console/MakeMigrationCommand.php';
+        $makeMigrationCommand = new MakeMigrationCommand();
+        $makeMigrationCommand->handle($args[0]);
+        break;
+        
+    case null:
+        // Show available commands
+        echo "Available commands:\n";
+        echo "  migrate              Run database migrations\n";
+        echo "  make:migration <name> Create a new migration file\n";
+        break;
+        
+    default:
+        echo "Command not found: {$command}\n";
+        echo "Run 'php artisan' to see available commands.\n";
+        exit(1);
+}
